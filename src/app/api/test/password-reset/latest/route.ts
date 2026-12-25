@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { getPasswordResetEmailForAddress } from "@/server/services/password-reset-email";
+import {
+  getPasswordResetEmailForAddress,
+  isPasswordResetCaptureEnabled,
+} from "@/server/services/password-reset-email";
 
 export async function GET(request: Request) {
-  if (process.env.PASSWORD_RESET_EMAIL_CAPTURE !== "true") {
+  if (!isPasswordResetCaptureEnabled()) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

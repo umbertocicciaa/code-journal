@@ -49,10 +49,13 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     resetPasswordTokenExpiresIn: PASSWORD_RESET_TOKEN_TTL_SECONDS,
     sendResetPassword: async ({ user, url, token }) => {
-      await sendPasswordResetEmail({
+      // Not awaited: the response time would reveal which emails have an account.
+      void sendPasswordResetEmail({
         user: { id: user.id, email: user.email, name: user.name },
         url,
         token,
+      }).catch((error) => {
+        console.error("sendPasswordResetEmail failed:", error);
       });
     },
   },
