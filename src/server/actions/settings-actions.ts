@@ -22,6 +22,7 @@ import {
 import {
   createUserTag,
   deleteUserTag,
+  resetUserProgress,
 } from "@/server/repositories/user-problems";
 
 export async function updateSettingsAction(input: unknown) {
@@ -164,5 +165,17 @@ export async function deleteUserTagAction(tagId: string) {
   } catch (error) {
     console.error("deleteUserTagAction failed:", error);
     return { success: false, error: "Unable to delete tag." } as const;
+  }
+}
+
+export async function resetProgressAction() {
+  try {
+    const session = await requireSession();
+    await resetUserProgress(session.user.id);
+    revalidatePath("/", "layout");
+    return { success: true } as const;
+  } catch (error) {
+    console.error("resetProgressAction failed:", error);
+    return { success: false, error: "Unable to reset progress." } as const;
   }
 }

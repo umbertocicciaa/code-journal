@@ -12,6 +12,7 @@ LeetCode/Neetcode journal with shared problem library, spaced repetition (Leitne
 - **Leitner review**: `/review` queue with active recall
 - **Kanban**: Drag cards between Leitner boxes at `/kanban`
 - **Stats**: Heatmap, streaks, charts at `/stats`
+- **Progress reset**: Clear the kanban, solved counts and review history from `/settings`; problems, notes, solutions and tags are kept
 - **Public profiles**: `/u/[username]` when `statsPublic` is enabled
 - **LeetCode/Neetcode Premium cookies**: Optional encrypted credentials in Settings for company tags
 
