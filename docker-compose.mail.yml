@@ -1,0 +1,39 @@
+# Send-only mail server for the app. Needs SPF, DKIM and reverse DNS records.
+services:
+  mail:
+    image: boky/postfix:v5.2.1
+    restart: unless-stopped
+    hostname: ${MAIL_HOSTNAME:?set MAIL_HOSTNAME, e.g. mail.example.com}
+    networks:
+      - internal
+    # No published ports: only containers on the internal network can use it.
+    environment:
+      ALLOWED_SENDER_DOMAINS: ${MAIL_DOMAIN:?set MAIL_DOMAIN, e.g. example.com}
+      POSTFIX_myhostname: ${MAIL_HOSTNAME}
+      DKIM_AUTOGENERATE: "true"
+      # Sign with MAIL_DOMAIN itself, even when it is a subdomain.
+      RSPAMD_dkim_signing__use_esld: "false"
+      # Reset links last five minutes: retry quickly and drop stale messages.
+      POSTFIX_queue_run_delay: 30s
+      POSTFIX_minimal_backoff_time: 30s
+      POSTFIX_maximal_backoff_time: 60s
+      POSTFIX_maximal_queue_lifetime: 5m
+      # Optional smarthost, for servers whose outbound port 25 is blocked.
+      RELAYHOST: ${MAIL_RELAYHOST:-}
+      RELAYHOST_USERNAME: ${MAIL_RELAYHOST_USERNAME:-}
+      RELAYHOST_PASSWORD: ${MAIL_RELAYHOST_PASSWORD:-}
+    volumes:
+      - mail_dkim:/var/lib/rspamd
+      - mail_queue:/var/spool/postfix
+
+  app:
+    environment:
+      SMTP_HOST: mail
+      SMTP_PORT: "587"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM: Code Journal <noreply@${MAIL_DOMAIN}>
+
+volumes:
+  mail_dkim:
+  mail_queue:
