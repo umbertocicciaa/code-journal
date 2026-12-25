@@ -195,6 +195,37 @@ export async function deleteUserProblem(userId: string, id: string) {
     .where(and(eq(userProblem.id, id), eq(userProblem.userId, userId)));
 }
 
+/**
+ * Moves every entry back to "attempting" and drops the review history, keeping
+ * the entries themselves with their notes, solutions and tags.
+ */
+export async function resetUserProgress(userId: string) {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(userProblem)
+      .set({
+        status: "attempting",
+        solvedAt: null,
+        leitnerBox: 0,
+        nextReviewAt: null,
+        lastReviewedAt: null,
+        reviewCount: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(userProblem.userId, userId));
+
+    await tx.delete(reviewLog).where(
+      inArray(
+        reviewLog.userProblemId,
+        tx
+          .select({ id: userProblem.id })
+          .from(userProblem)
+          .where(eq(userProblem.userId, userId)),
+      ),
+    );
+  });
+}
+
 export async function listDueReviews(userId: string, now = new Date()) {
   return db.query.userProblem.findMany({
     where: and(

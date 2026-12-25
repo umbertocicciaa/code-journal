@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/layout/page-header";
 import { JournalTransfer } from "@/components/settings/journal-transfer";
+import { ResetProgress } from "@/components/settings/reset-progress";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { getLeetcodeCredentials } from "@/server/repositories/leetcode-credentials";
 import { getNeetcodeCredentials } from "@/server/repositories/neetcode-credentials";
@@ -24,7 +25,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Profile, tags, LeetCode/NeetCode integration, and backups"
+        description="Profile, tags, LeetCode/NeetCode integration, backups, and progress reset"
       />
       <SettingsForm
         name={user.name}
@@ -36,6 +37,7 @@ export default async function SettingsPage() {
         neetcodeLastVerifiedAt={neetcodeCredential?.lastVerifiedAt ?? null}
       />
       <JournalTransfer />
+      <ResetProgress />
     </div>
   );
 }
